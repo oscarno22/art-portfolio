@@ -1,0 +1,39 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  schedule:
+    # Weekly, so newly published advisories surface even without commits.
+    - cron: "41 13 * * 1"
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: package.json
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run format:check
+      - run: npm test
+      - name: Build (includes typecheck)
+        run: npm run build
+        env:
+          # generateStaticParams reads published artwork at build time, so the
+          # build needs a reachable Sanity project. Project IDs are public
+          # (they ship to the browser); point these at the preview project.
+          # Set both under Settings → Secrets and variables → Actions →
+          # Variables. No token is needed: published content is public.
+          NEXT_PUBLIC_SANITY_PROJECT_ID: ${{ vars.NEXT_PUBLIC_SANITY_PROJECT_ID }}
+          NEXT_PUBLIC_SANITY_DATASET: ${{ vars.NEXT_PUBLIC_SANITY_DATASET || 'production' }}
+      - name: Dependency audit (production deps, high and above)
+        run: npm audit --omit=dev --audit-level=high

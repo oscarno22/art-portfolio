@@ -1,0 +1,39 @@
+# Weekly dependency PRs; security updates also open immediately when
+# Dependabot alerts are on (repo Settings → Code security).
+#
+# Dependabot PRs build on Vercel with the *Preview* env vars, which run new
+# npm code at build time. That's why Preview secrets point at the
+# art-portfolio-preview Sanity project and Stripe test mode, never at
+# production (README § Environments).
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+    groups:
+      next:
+        patterns: ["next", "eslint-config-next"]
+      # react and react-dom must move together: react-dom's peer range needs a
+      # react at least as new as itself (watchtower PR #11).
+      react:
+        patterns: ["react", "react-dom", "@types/react", "@types/react-dom"]
+      # sanity, next-sanity and the @sanity/* packages share peer ranges.
+      sanity:
+        patterns: ["sanity", "@sanity/*", "next-sanity"]
+    ignore:
+      # Majors that need a deliberate upgrade (learned on watchtower, 2026-11):
+      # TypeScript 7 fails `next build`; ESLint 10 waits on eslint-config-next.
+      - dependency-name: typescript
+        update-types: ["version-update:semver-major"]
+      - dependency-name: eslint
+        update-types: ["version-update:semver-major"]
+      # Keep Node types at the runtime's major: package.json "engines"
+      # (26.x) sets Node for Vercel and CI. Move this together with engines.
+      - dependency-name: "@types/node"
+        versions: [">=27"]
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
