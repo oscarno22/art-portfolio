@@ -20,6 +20,7 @@ Art portfolio site for a Matthews, NC mixed-media/painting artist with an "Appal
 npm run dev      # start dev server at localhost:3000
 npm run build    # production build
 npm run lint     # ESLint
+npm test         # unit tests (node --test, src/**/*.test.mts)
 ```
 
 ## Environment variables
@@ -110,9 +111,17 @@ import { urlFor } from "@/sanity/lib/image";
 
 `price` is hidden only when `status` is `"display"` — it stays visible on sold pieces so it survives a re-list — and is required when `status` is `"forSale"`. The artwork page renders a branch for every status, including a "price on request" fallback, so no state renders blank.
 
+## Environments
+
+Production is isolated from branch previews: see README § Environments. Key rules for code changes:
+
+- Never widen a Vercel env var to both Production and Preview.
+- `src/lib/env-rules.ts` is the one place deployment-dependent rules live (live-Stripe-key guard, site URL fallback, header badge). Keep it import-free so `npm test` can run it with plain Node.
+- Dependabot (`.github/dependabot.yml`) and CI (`.github/workflows/ci.yml`) mirror the `watchtower` repo's setup.
+
 ## Deploying to Vercel
 
 1. Push to GitHub and import the repo in Vercel.
-2. Add the three env vars in Vercel's project settings.
+2. Add the env vars in Vercel's project settings, each scoped to **either** Production or Preview, never both. Previews use the separate `art-portfolio-preview` Sanity project and Stripe test keys. See README § Environments.
 3. In Sanity project settings → API → CORS origins, add the Vercel deployment URL.
 4. In Sanity project settings → API → Tokens, the read token must be added as `SANITY_API_READ_TOKEN`.

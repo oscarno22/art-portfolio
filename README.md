@@ -32,6 +32,31 @@ npm install
 npm run dev                         # localhost:3000, Studio at /studio
 ```
 
+## Environments
+
+Production is isolated: branch previews (including Dependabot PRs, which run new npm code at build time) never hold a production secret.
+
+| Environment    | Deployed from                                      | Sanity                                                | Stripe                       | Header badge |
+| -------------- | -------------------------------------------------- | ----------------------------------------------------- | ---------------------------- | ------------ |
+| **Local**      | `npm run dev`                                      | whatever `.env.local` points at (use the preview one) | test mode                    | Local        |
+| **Preview**    | every non-`main` branch, behind Vercel login (SSO) | project `art-portfolio-preview`, seeded copy          | test mode, its own keys      | Preview      |
+| **Production** | `main`                                             | the real project, `production` dataset                | test now; live once launched | none         |
+
+- **Every Vercel env var targets exactly one of Production or Preview.** Never copy a production secret into Preview. Sanity tokens cover a whole project, not one dataset, which is why previews get a separate project and not just a second dataset.
+- **The guard.** [`src/lib/env-rules.ts`](src/lib/env-rules.ts) makes `getStripe()` throw if a live key (`sk_live_`/`rk_live_`) shows up anywhere but `VERCEL_ENV=production`. There is no override.
+- **Preview leaves unset:** `NEXT_PUBLIC_SITE_URL` (falls back to the request origin or `VERCEL_BRANCH_URL`), `STRIPE_WEBHOOK_SECRET` (SSO answers Stripe's POST before the app does, so test webhooks locally with `stripe listen`), and `RESEND_API_KEY`/`ARTIST_EMAIL` unless you point `ARTIST_EMAIL` at yourself.
+- **Sanity CORS** for the preview project: `http://localhost:3000` and `https://*-oscarno22s-projects.vercel.app` (allow credentials, for the embedded Studio).
+- **Re-seeding preview content** (it drifts from production over time; re-seed whenever that matters):
+
+  ```bash
+  # with the production project in env
+  npx sanity dataset export production prod.tar.gz
+  # with the preview project in env
+  npx sanity dataset import prod.tar.gz production --replace
+  ```
+
+- **CI** builds against the preview project: set `NEXT_PUBLIC_SANITY_PROJECT_ID` (and optionally `NEXT_PUBLIC_SANITY_DATASET`) as GitHub Actions _variables_. Project IDs are public, so they aren't secrets.
+
 ## Environment Variables
 
 | Variable                             | Purpose                                              |
@@ -52,6 +77,7 @@ npm run dev                         # localhost:3000, Studio at /studio
 npm run dev      # start dev server
 npm run build    # production build
 npm run lint     # ESLint
+npm test         # unit tests (Node's built-in runner)
 npm run format   # Prettier
 ```
 
@@ -74,7 +100,7 @@ src/
     │   └── queries.ts         # All GROQ queries
     └── schemaTypes/
         ├── artwork.ts         # title, slug, image, medium, dimensions, year,
-        │                      # category, description, featured, forSale, price, sold
+        │                      # category, description, featured, status, price
         ├── category.ts
         └── index.ts
 ```
@@ -82,6 +108,6 @@ src/
 ## Deploying to Vercel
 
 1. Push to GitHub and import the repo in Vercel
-2. Add all environment variables in Vercel project settings
-3. In Sanity → API → CORS origins, add the Vercel deployment URL
+2. Add environment variables in Vercel project settings, each scoped to Production **or** Preview (see [Environments](#environments))
+3. In Sanity → API → CORS origins, add the Vercel deployment URL (production project) and the preview wildcard (preview project)
 4. Set up Stripe webhook pointing to `https://<your-domain>/api/webhooks/stripe`

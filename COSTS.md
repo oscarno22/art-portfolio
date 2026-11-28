@@ -9,7 +9,7 @@ Every service in the stack has a free tier that this single-artist portfolio sta
 | Service         | What it does                  | Cost for this site                                    |
 | --------------- | ----------------------------- | ----------------------------------------------------- |
 | **Stripe**      | Checkout + payments           | No fixed fee. ~2.9% + 30¢ per _successful_ sale only. |
-| **Sanity**      | CMS / content + image hosting | **Free plan** (see below). $0.                        |
+| **Sanity**      | CMS / content + image hosting | **Free plan** (see below), two projects. $0.          |
 | **Vercel**      | Hosting (Hobby tier)          | $0 for personal/non-commercial use.                   |
 | **Resend**      | Seller email on sale          | Free tier covers this volume. $0.                     |
 | **Domain name** | The URL                       | The one real cost (~$10–15/yr, from your registrar).  |
@@ -45,6 +45,10 @@ During the trial a member may hold an **Editor** role that no longer exists afte
 **Make sure anyone who edits content (i.e. the artist) is set to `Administrator`** in
 [sanity.io/manage](https://www.sanity.io/manage) → project → Members. Otherwise they could be
 left as Viewer and lose the ability to edit artwork.
+
+### A second project for previews
+
+Branch previews use a separate free project, `art-portfolio-preview`, so their tokens can't touch real artwork (README § Environments). Each Sanity project gets its own Free plan, so this is still $0. The same trial → Free conversion applies to it.
 
 ## If we ever outgrow Free
 
