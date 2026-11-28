@@ -3,6 +3,7 @@ import { revalidatePath } from "next/cache";
 import type Stripe from "stripe";
 import { Resend } from "resend";
 import { getStripe } from "@/lib/stripe";
+import { resolveSiteUrl } from "@/lib/env-rules";
 import { logger } from "@/lib/logger";
 import { writeClient } from "@/sanity/lib/writeClient";
 
@@ -29,7 +30,7 @@ async function sendSaleNotification(
   const amount = session.amount_total ? session.amount_total / 100 : null;
   const buyerEmail = session.customer_details?.email ?? "unknown";
   const buyerName = session.customer_details?.name ?? "unknown";
-  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "";
+  const siteUrl = resolveSiteUrl(process.env);
   const artworkUrl = slug ? `${siteUrl}/artwork/${slug}` : siteUrl;
 
   const priceDisplay =

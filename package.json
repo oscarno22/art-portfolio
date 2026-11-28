@@ -10,6 +10,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
+    "test": "node --test \"src/**/*.test.mts\"",
     "format": "prettier --write .",
     "format:check": "prettier --check ."
   },
