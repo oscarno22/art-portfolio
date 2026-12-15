@@ -8,7 +8,7 @@ Art portfolio site for a Matthews, NC mixed-media/painting artist (Dink Nolen II
 
 ### Pages and look
 
-Three pages, as the artist asked for: a splash (`/`), **About Me** (`/about`) and **My Art** (`/gallery` — the URL is kept because revalidation code points at it). Contact lives at the bottom of About Me (`/about#contact`); `/contact` redirects there from `next.config.ts`. Donations were removed on purpose.
+Three pages, as the artist asked for: a splash (`/`), **About Me** (`/about`) and **My Art** (`/gallery` — the URL is kept because revalidation code points at it). Contact lives at the bottom of About Me (`/about#contact`); `/contact` redirects there from `next.config.ts`. Donations were removed on purpose. His email and Instagram (@dink3rd) are constants in `src/lib/site.ts`.
 
 Everything should look DIY: cardboard background, cut-out ransom-note letters, masking tape, paper scraps.
 
@@ -87,6 +87,7 @@ src/
 │   ├── TapedPhoto.tsx        # Taped, tilted photo frame
 │   └── styles.ts             # Shared class recipes (inputs, buttons, pills)
 ├── lib/
+│   ├── site.ts               # Contact email + Instagram
 │   └── stops.ts              # Art in a Box stop dates ("today" in Matthews)
 └── sanity/
     ├── lib/

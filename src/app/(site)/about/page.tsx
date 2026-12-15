@@ -13,12 +13,15 @@ import {
   todayInMatthews,
   type Stop,
 } from "@/lib/stops";
+import {
+  CONTACT_EMAIL as EMAIL,
+  INSTAGRAM_HANDLE,
+  INSTAGRAM_URL,
+} from "@/lib/site";
 
 // Re-render at least hourly so finished stops drop off on their own, even
 // when no content changes.
 export const revalidate = 3600;
-
-const EMAIL = "dinknolen@gmail.com";
 
 const DEFAULT_BOX_TEXT =
   "The Bruce is a little white Scion, and now it's My Art in a Box: a mobile gallery studio that takes the work out of the house and parks it wherever folks are. Check below for where it'll be next.";
@@ -143,6 +146,17 @@ export default async function AboutPage() {
               Email Dink
             </a>
           </p>
+          <p className="mt-3 text-center leading-relaxed">
+            Follow along on Instagram:{" "}
+            <a
+              href={INSTAGRAM_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="font-marker text-lg text-ink underline decoration-magenta decoration-[3px] underline-offset-4 hover:decoration-ink"
+            >
+              @{INSTAGRAM_HANDLE}
+            </a>
+          </p>
         </section>
 
         {/* ── Contact ─────────────────────────────────────────────── */}
@@ -152,14 +166,25 @@ export default async function AboutPage() {
           <div className="paper-scrap rotate-[0.4deg] mt-10 px-6 sm:px-10 py-8">
             <p className="leading-relaxed">
               Interested in a piece, have a question about the work, or just
-              want to say hello — reach out directly by email.
+              want to say hello — reach out directly by email, or follow along
+              on Instagram.
             </p>
-            <a
-              href={`mailto:${EMAIL}`}
-              className="inline-block mt-4 text-purple font-medium border-b-2 border-purple/40 pb-0.5 hover:border-magenta hover:text-magenta transition-colors"
-            >
-              {EMAIL}
-            </a>
+            <div className="mt-4 flex flex-wrap gap-x-8 gap-y-3">
+              <a
+                href={`mailto:${EMAIL}`}
+                className="inline-block text-purple font-medium border-b-2 border-purple/40 pb-0.5 hover:border-magenta hover:text-magenta transition-colors"
+              >
+                {EMAIL}
+              </a>
+              <a
+                href={INSTAGRAM_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-block text-purple font-medium border-b-2 border-purple/40 pb-0.5 hover:border-magenta hover:text-magenta transition-colors"
+              >
+                Instagram: @{INSTAGRAM_HANDLE}
+              </a>
+            </div>
 
             <div className="mt-10 pt-8 border-t-2 border-dashed border-ink/30">
               <p className="font-typewriter text-lg mb-2">Commission a piece</p>

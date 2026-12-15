@@ -10,6 +10,7 @@ import { urlFor } from "@/sanity/lib/image";
 import CutoutText from "@/components/CutoutText";
 import TapedPhoto from "@/components/TapedPhoto";
 import { stopDayLabel, todayInMatthews, type Stop } from "@/lib/stops";
+import { INSTAGRAM_HANDLE, INSTAGRAM_URL } from "@/lib/site";
 
 // Re-render at least hourly so "today" moves on and a finished stop drops
 // off the note even when no content changes.
@@ -97,8 +98,17 @@ export default async function Splash() {
         />
       </nav>
 
-      <p className="mt-16 font-typewriter text-sm text-ink">
+      <p className="mt-16 font-typewriter text-sm text-ink text-center">
         Matthews, North Carolina
+        <span aria-hidden="true"> · </span>
+        <a
+          href={INSTAGRAM_URL}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="underline underline-offset-4 decoration-2 hover:decoration-magenta"
+        >
+          @{INSTAGRAM_HANDLE} on Instagram
+        </a>
       </p>
     </main>
   );
