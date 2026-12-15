@@ -51,3 +51,21 @@ export const artworkForCheckoutQuery = groq`
     "imageUrl": mainImage.asset->url
   }
 `;
+
+/**
+ * "My Art in a Box" stops from `$today` on, soonest first. Pass `$today` as
+ * YYYY-MM-DD in Matthews time (see todayInMatthews in src/lib/stops.ts);
+ * date fields are stored the same way, so string comparison is date order.
+ */
+export const upcomingStopsQuery = groq`
+  *[_type == "stop" && date >= $today] | order(date asc) [0...6] {
+    _id, date, place, time, maybe, address, note
+  }
+`;
+
+export const siteSettingsQuery = groq`
+  *[_type == "siteSettings"][0] {
+    artInABoxImage { ..., asset->{ _id, metadata { dimensions { width, height } } } },
+    artInABoxText
+  }
+`;

@@ -4,7 +4,28 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project
 
-Art portfolio site for a Matthews, NC mixed-media/painting artist with an "Appalachian low-country punk" aesthetic. Built to display work now, sell it later (Phase 2). Hosted on Vercel.
+Art portfolio site for a Matthews, NC mixed-media/painting artist (Dink Nolen III) with an "Appalachian low-country punk" aesthetic. The site is called **My Gallery**. Built to display work now, sell it later (Phase 2). Hosted on Vercel.
+
+### Pages and look
+
+Three pages, as the artist asked for: a splash (`/`), **About Me** (`/about`) and **My Art** (`/gallery` — the URL is kept because revalidation code points at it). Contact lives at the bottom of About Me (`/about#contact`); `/contact` redirects there from `next.config.ts`. Donations were removed on purpose.
+
+Everything should look DIY: cardboard background, cut-out ransom-note letters, masking tape, paper scraps.
+
+- `CutoutText` renders headings as cut-out letters. The letter styles come from a deterministic hash, so never use `Math.random` there; that would cause hydration mismatches.
+- `TapedPhoto` is the white-matted, taped, tilted photo frame.
+- `globals.css` holds the `tape`, `paper-scrap`, `stamp` and `torn-1..3` utilities and the font faces (`font-anton`, `font-bungee`, `font-typewriter`, `font-marker`).
+- Keep body text in `ink` on `paper-scrap` panels. Only `ink` and `navy` are readable as small text directly on kraft.
+
+### My Art in a Box
+
+"The Bruce" is Dink's white Scion, renamed **My Art in a Box (mobile gallery studio)**: he drives it to different spots as a pop-up gallery.
+
+- Its photo and blurb come from the `siteSettings` singleton, and the page has fallbacks for both.
+- Upcoming stops are `stop` documents, shown in "Where's the Box?" on About Me and as a note on the splash.
+- He works a job, so stops are irregular. An empty list is the normal state and has its own copy.
+- Stops filter on `date >= $today`, with `$today` taken in `America/New_York` (`src/lib/stops.ts`).
+- `/` and `/about` set `revalidate = 3600`, so past stops drop off without a content change.
 
 ## Stack
 
@@ -55,14 +76,18 @@ src/
 ├── app/
 │   ├── (site)/               # Public site — its layout renders <SanityLive />
 │   │   ├── layout.tsx
-│   │   ├── page.tsx
-│   │   ├── about/ contact/ gallery/ artwork/[slug]/ checkout/
+│   │   ├── page.tsx          # Splash
+│   │   ├── about/ gallery/ artwork/[slug]/ checkout/
 │   ├── api/                  # Route handlers (outside the live subscription)
 │   ├── studio/[[...tool]]/   # Embedded Sanity Studio (client component)
 │   ├── layout.tsx            # Root layout — <html>/<body>, fonts
-│   └── globals.css           # Color tokens + sharpie/band utilities
+│   └── globals.css           # Color tokens, fonts, sharpie/tape/torn/stamp utilities
 ├── components/
+│   ├── CutoutText.tsx        # Ransom-note cut-out lettering
+│   ├── TapedPhoto.tsx        # Taped, tilted photo frame
 │   └── styles.ts             # Shared class recipes (inputs, buttons, pills)
+├── lib/
+│   └── stops.ts              # Art in a Box stop dates ("today" in Matthews)
 └── sanity/
     ├── lib/
     │   ├── client.ts          # client (CDN) + freshClient (no CDN, authoritative)
@@ -72,6 +97,8 @@ src/
     └── schemaTypes/
         ├── artwork.ts         # Main content type
         ├── category.ts        # Artwork categories
+        ├── stop.ts            # Art in a Box stops (date, place, optional time/address)
+        ├── siteSettings.ts    # Singleton — pinned in src/sanity/structure.ts
         └── index.ts           # Re-exports schemaTypes array for sanity.config.ts
 ```
 
