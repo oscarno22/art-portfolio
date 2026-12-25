@@ -23,7 +23,7 @@ Everything should look DIY: cardboard background, cut-out ransom-note letters, m
 
 - Its photo and blurb come from the `siteSettings` singleton, and the page has fallbacks for both.
 - "I'm out right now" is the `boxNow` singleton, pinned at the top of the Studio so he can post it from his phone. Always check it with `isBoxOut` (`src/lib/stops.ts`): it shows only while `out` is on and `until` hasn't passed, so a forgotten check-in takes itself down. He types it in by hand; don't add location tracking.
-- Upcoming stops are `stop` documents, shown in "Where's The Bruce?" on About Me and as a note on the splash. Keep that section to where the car is, with no taglines. The invite under it says "We can pull up on request" and links to `#contact`; it deliberately doesn't use an email link.
+- Upcoming stops are `stop` documents, shown in "Where's The Bruce?" on About Me and as a note on the splash. Keep that section to where the car is, with no taglines. Don't offer to bring The Bruce out on request; the owner had that line removed.
 - He works a job, so stops are irregular. An empty list is the normal state and has its own copy.
 - Stops filter on `date >= $today`, with `$today` taken in `America/New_York` (`src/lib/stops.ts`).
 - `/` and `/about` render per visit, uncached, so a check-in is right the moment someone looks. They need both `dynamic = "force-dynamic"` and `fetchCache = "force-no-store"`: the first alone leaves `sanityFetch` results cached, because those fetches set their own revalidate time.
