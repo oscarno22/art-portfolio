@@ -16,13 +16,13 @@ export const artworkFields = groq`
 `;
 
 export const allArtworksQuery = groq`
-  *[_type == "artwork"] | order(_createdAt desc) {
+  *[_type == "artwork"] | order(_createdAt desc, title asc) {
     ${artworkFields}
   }
 `;
 
 export const featuredArtworksQuery = groq`
-  *[_type == "artwork" && featured == true] | order(_createdAt desc) {
+  *[_type == "artwork" && featured == true] | order(_createdAt desc, title asc) {
     ${artworkFields}
   }
 `;
@@ -34,13 +34,14 @@ export const artworkBySlugQuery = groq`
 `;
 
 export const artworksByCategoryQuery = groq`
-  *[_type == "artwork" && category->slug.current == $category] | order(_createdAt desc) {
+  *[_type == "artwork" && category->slug.current == $category] | order(_createdAt desc, title asc) {
     ${artworkFields}
   }
 `;
 
+/** Categories with at least one piece, so no filter leads to an empty page. */
 export const allCategoriesQuery = groq`
-  *[_type == "category"] | order(title asc) {
+  *[_type == "category" && count(*[_type == "artwork" && references(^._id)]) > 0] | order(title asc) {
     _id, title, slug, description
   }
 `;
@@ -66,6 +67,17 @@ export const upcomingStopsQuery = groq`
 export const siteSettingsQuery = groq`
   *[_type == "siteSettings"][0] {
     artInABoxImage { ..., asset->{ _id, metadata { dimensions { width, height } } } },
-    artInABoxText
+    artInABoxText,
+    scrapbook[defined(asset)] { ..., asset->{ _id, metadata { dimensions { width, height } } } }
+  }
+`;
+
+/**
+ * Dink's "I'm out right now" check-in. Always pass the result through
+ * isBoxOut (src/lib/stops.ts) before showing it — that applies the expiry.
+ */
+export const boxNowQuery = groq`
+  *[_type == "boxNow"][0] {
+    out, place, until, address, note
   }
 `;

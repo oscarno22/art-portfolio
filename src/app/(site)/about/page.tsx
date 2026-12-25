@@ -4,13 +4,22 @@ import CommissionForm from "@/components/CommissionForm";
 import CutoutText from "@/components/CutoutText";
 import TapedPhoto from "@/components/TapedPhoto";
 import { sanityFetch } from "@/sanity/lib/live";
-import { siteSettingsQuery, upcomingStopsQuery } from "@/sanity/lib/queries";
+import {
+  boxNowQuery,
+  siteSettingsQuery,
+  upcomingStopsQuery,
+} from "@/sanity/lib/queries";
 import { urlFor } from "@/sanity/lib/image";
 import {
+  isBoxOut,
+  isMapLink,
   isSoon,
   mapUrl,
   stopDayLabel,
   todayInMatthews,
+  untilLabel,
+  type BoxNow,
+  type LiveBox,
   type Stop,
 } from "@/lib/stops";
 import {
@@ -19,37 +28,51 @@ import {
   INSTAGRAM_URL,
 } from "@/lib/site";
 
-// Re-render at least hourly so finished stops drop off on their own, even
-// when no content changes.
-export const revalidate = 3600;
+// Rendered per visit, uncached: "I'm out right now" has to be true at the
+// moment someone looks, and it expires at a set time with no content change.
+export const dynamic = "force-dynamic";
+// Needed as well: force-dynamic alone leaves sanityFetch's results cached,
+// because those fetches set their own revalidate time.
+export const fetchCache = "force-no-store";
 
 const DEFAULT_BOX_TEXT =
   "The Bruce is a little white Scion, and now it's My Art in a Box: a mobile gallery studio that takes the work out of the house and parks it wherever folks are. Check below for where it'll be next.";
 
-type Settings = {
-  artInABoxImage?: {
-    asset?: {
-      _id: string;
-      metadata?: { dimensions?: { width: number; height: number } };
-    };
-    alt?: string;
+type SettingsImage = {
+  asset?: {
+    _id: string;
+    metadata?: { dimensions?: { width: number; height: number } };
   };
+  alt?: string;
+};
+
+type ScrapbookPhoto = SettingsImage & { _key: string; caption?: string };
+
+type Settings = {
+  artInABoxImage?: SettingsImage;
   artInABoxText?: string;
+  scrapbook?: ScrapbookPhoto[];
 } | null;
 
 export default async function AboutPage() {
   const today = todayInMatthews();
-  const [settingsResult, stopsResult] = await Promise.all([
+  const [settingsResult, stopsResult, boxResult] = await Promise.all([
     sanityFetch({ query: siteSettingsQuery }),
     sanityFetch({ query: upcomingStopsQuery, params: { today } }),
+    sanityFetch({ query: boxNowQuery }),
   ]);
   const settings = settingsResult.data as Settings;
   const stops = (stopsResult.data ?? []) as Stop[];
+  const boxData = boxResult.data as BoxNow | null;
+  const box = isBoxOut(boxData) ? boxData : null;
 
   const boxImage = settings?.artInABoxImage?.asset
     ? settings.artInABoxImage
     : null;
   const boxText = settings?.artInABoxText?.trim() || DEFAULT_BOX_TEXT;
+
+  // The first photo is the portrait by the bio; the rest fill the scrapbook.
+  const [portrait, ...scrapbook] = settings?.scrapbook ?? [];
 
   return (
     <main>
@@ -59,6 +82,13 @@ export default async function AboutPage() {
         <CutoutText as="h1" text="ABOUT ME" size="lg" seed="about" />
 
         <div className="paper-scrap -rotate-[0.6deg] mt-10 px-6 sm:px-10 py-8">
+          {portrait && (
+            <div className="mx-auto mb-8 w-56 sm:float-right sm:w-64 sm:-mt-14 sm:-mr-14 sm:ml-8 sm:mb-5">
+              <TapedPhoto index={1}>
+                <ScrapbookImage photo={portrait} priority />
+              </TapedPhoto>
+            </div>
+          )}
           <p className="font-typewriter text-lg mb-5">Dink Nolen III</p>
           <div className="space-y-5 leading-relaxed">
             <p>
@@ -120,13 +150,15 @@ export default async function AboutPage() {
         <section id="where" className="mt-20 scroll-mt-8">
           <CutoutText as="h2" text="WHERE'S THE BOX?" size="md" seed="where" />
 
+          {box && <BoxNowCard box={box} />}
+
           {stops.length > 0 ? (
             <ul className="mt-10 space-y-8">
               {stops.map((stop, i) => (
                 <StopCard key={stop._id} stop={stop} today={today} index={i} />
               ))}
             </ul>
-          ) : (
+          ) : box ? null : (
             <div className="tape paper-scrap -rotate-1 mt-10 mx-auto max-w-md px-6 pt-8 pb-6 text-center">
               <p className="font-marker text-xl leading-snug">
                 The Box pops up when Dink&apos;s off work.
@@ -158,6 +190,27 @@ export default async function AboutPage() {
             </a>
           </p>
         </section>
+
+        {/* ── Scrapbook ───────────────────────────────────────────── */}
+        {scrapbook.length > 0 && (
+          <section id="scrapbook" className="mt-24 scroll-mt-8">
+            <CutoutText as="h2" text="SCRAPBOOK" size="md" seed="scrapbook" />
+            <ul className="mt-10 columns-2 sm:columns-3 gap-x-5 sm:gap-x-7">
+              {scrapbook.map((photo, i) => (
+                <li key={photo._key} className="break-inside-avoid pt-4 mb-6">
+                  <TapedPhoto index={i}>
+                    <ScrapbookImage photo={photo} />
+                    {photo.caption && (
+                      <p className="mt-2 px-1 font-marker text-ink text-sm sm:text-base leading-snug">
+                        {photo.caption}
+                      </p>
+                    )}
+                  </TapedPhoto>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
 
         {/* ── Contact ─────────────────────────────────────────────── */}
         <section id="contact" className="mt-24 scroll-mt-8">
@@ -198,6 +251,53 @@ export default async function AboutPage() {
         </section>
       </div>
     </main>
+  );
+}
+
+function ScrapbookImage({
+  photo,
+  priority = false,
+}: {
+  photo: ScrapbookPhoto;
+  priority?: boolean;
+}) {
+  return (
+    <Image
+      src={urlFor(photo).width(800).url()}
+      alt={photo.alt ?? photo.caption ?? ""}
+      width={photo.asset?.metadata?.dimensions?.width ?? 800}
+      height={photo.asset?.metadata?.dimensions?.height ?? 800}
+      sizes="(min-width: 640px) 256px, 50vw"
+      priority={priority}
+      className="w-full h-auto"
+    />
+  );
+}
+
+function BoxNowCard({ box }: { box: LiveBox }) {
+  return (
+    <div className="tape paper-scrap rotate-1 mt-10 px-6 pt-9 pb-6 text-center">
+      <p>
+        <span className="stamp text-magenta text-xl">Out right now</span>
+      </p>
+      <p className="mt-5 font-marker text-3xl text-ink leading-tight">
+        {box.place}
+      </p>
+      <p className="mt-2 font-typewriter text-ink">
+        until {untilLabel(box.until)}
+      </p>
+      {box.note && <p className="mt-2 text-navy">{box.note}</p>}
+      {box.address && (
+        <a
+          href={mapUrl(box.address)}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="inline-block mt-3 font-typewriter text-sm text-purple underline underline-offset-4 hover:text-magenta"
+        >
+          {isMapLink(box.address) ? "open the map" : `${box.address} — map`} →
+        </a>
+      )}
+    </div>
   );
 }
 
@@ -243,7 +343,7 @@ function StopCard({
           rel="noopener noreferrer"
           className="inline-block mt-2 font-typewriter text-sm text-purple underline underline-offset-4 hover:text-magenta"
         >
-          {stop.address} — map →
+          {isMapLink(stop.address) ? "open the map" : `${stop.address} — map`} →
         </a>
       )}
     </li>

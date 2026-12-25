@@ -3,18 +3,30 @@ import Link from "next/link";
 import { sanityFetch } from "@/sanity/lib/live";
 import {
   allArtworksQuery,
+  boxNowQuery,
   featuredArtworksQuery,
   upcomingStopsQuery,
 } from "@/sanity/lib/queries";
 import { urlFor } from "@/sanity/lib/image";
 import CutoutText from "@/components/CutoutText";
 import TapedPhoto from "@/components/TapedPhoto";
-import { stopDayLabel, todayInMatthews, type Stop } from "@/lib/stops";
+import {
+  isBoxOut,
+  stopDayLabel,
+  todayInMatthews,
+  untilLabel,
+  type BoxNow,
+  type LiveBox,
+  type Stop,
+} from "@/lib/stops";
 import { INSTAGRAM_HANDLE, INSTAGRAM_URL } from "@/lib/site";
 
-// Re-render at least hourly so "today" moves on and a finished stop drops
-// off the note even when no content changes.
-export const revalidate = 3600;
+// Rendered per visit, uncached: "I'm out right now" has to be true at the
+// moment someone looks, and it expires at a set time with no content change.
+export const dynamic = "force-dynamic";
+// Needed as well: force-dynamic alone leaves sanityFetch's results cached,
+// because those fetches set their own revalidate time.
+export const fetchCache = "force-no-store";
 
 const SPLASH_PHOTOS = 5;
 
@@ -28,9 +40,10 @@ type Artwork = {
 export default async function Splash() {
   const today = todayInMatthews();
 
-  const [featuredResult, stopsResult] = await Promise.all([
+  const [featuredResult, stopsResult, boxResult] = await Promise.all([
     sanityFetch({ query: featuredArtworksQuery }),
     sanityFetch({ query: upcomingStopsQuery, params: { today } }),
+    sanityFetch({ query: boxNowQuery }),
   ]);
 
   let artworks = (featuredResult.data ?? []) as Artwork[];
@@ -42,10 +55,16 @@ export default async function Splash() {
   artworks = artworks.filter((a) => a.mainImage).slice(0, SPLASH_PHOTOS);
 
   const nextStop = ((stopsResult.data ?? []) as Stop[])[0];
+  const box = boxResult.data as BoxNow | null;
 
   return (
     <main className="flex-1 flex flex-col items-center px-5 pt-10 pb-16 sm:pt-14 overflow-x-hidden">
-      {nextStop && <NextStopNote stop={nextStop} today={today} />}
+      {/* Out right now beats the next planned stop. */}
+      {isBoxOut(box) ? (
+        <BoxNowNote box={box} />
+      ) : (
+        nextStop && <NextStopNote stop={nextStop} today={today} />
+      )}
 
       <CutoutText as="h1" text="MY GALLERY" size="xl" seed="splash" />
       <p className="font-marker text-2xl sm:text-3xl text-ink mt-6 -rotate-2">
@@ -137,6 +156,23 @@ function SplashButton({
       >
         {caption}
       </span>
+    </Link>
+  );
+}
+
+function BoxNowNote({ box }: { box: LiveBox }) {
+  return (
+    <Link
+      href="/about#where"
+      className="tape paper-scrap mb-12 max-w-md -rotate-1 px-6 pt-7 pb-5 text-center font-typewriter hover:rotate-0 transition-transform"
+    >
+      <span className="stamp text-magenta text-lg">Out right now</span>
+      <span className="block mt-4 text-base">The Box is parked at</span>
+      <strong className="block mt-1 font-marker font-normal text-2xl text-ink leading-tight">
+        {box.place}
+      </strong>
+      <span className="block mt-1">until {untilLabel(box.until)}</span>
+      <span className="block mt-3 font-marker text-ink">come find it →</span>
     </Link>
   );
 }

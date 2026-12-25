@@ -5,6 +5,7 @@ import Header from "@/components/Header";
 import BuyButton from "@/components/BuyButton";
 import ArtworkImage from "@/components/ArtworkImage";
 import TapedPhoto from "@/components/TapedPhoto";
+import { paymentsEnabled } from "@/lib/payments";
 import type { PortableTextBlock } from "@portabletext/types";
 import { client } from "@/sanity/lib/client";
 import { sanityFetch } from "@/sanity/lib/live";
@@ -59,6 +60,9 @@ export default async function ArtworkPage({
   const meta = [artwork.medium, artwork.dimensions, artwork.year]
     .filter(Boolean)
     .join(" · ");
+
+  // With payments off, a priced piece falls through to "Price on request".
+  const buyPrice = paymentsEnabled ? artwork.price : undefined;
 
   return (
     <main>
@@ -120,22 +124,22 @@ export default async function ArtworkPage({
               </div>
             )}
 
-            {artwork.status === "forSale" && artwork.price ? (
+            {artwork.status === "forSale" && buyPrice ? (
               <div className="border-t-2 border-dashed border-ink/30 pt-6">
                 <p className="text-xs uppercase tracking-widest text-teal mb-2">
                   Available
                 </p>
                 <p className="font-bungee text-3xl text-ink">
-                  ${artwork.price.toLocaleString()}
+                  ${buyPrice.toLocaleString()}
                 </p>
-                <BuyButton slug={artwork.slug.current} price={artwork.price} />
+                <BuyButton slug={artwork.slug.current} price={buyPrice} />
                 <p className="mt-3 text-xs text-navy/60">
                   Shipping or local pickup arranged after purchase.
                 </p>
               </div>
             ) : null}
 
-            {artwork.status === "forSale" && !artwork.price ? (
+            {artwork.status === "forSale" && !buyPrice ? (
               <div className="border-t-2 border-dashed border-ink/30 pt-6">
                 <p className="text-xs uppercase tracking-widest text-teal mb-2">
                   Available
