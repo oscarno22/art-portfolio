@@ -1,7 +1,7 @@
 import { defineField, defineType } from "sanity";
 
 /**
- * "I'm out right now" — a quick check-in for My Art in a Box, separate from
+ * "I'm out right now" — a quick check-in for The Bruce, separate from
  * planned stops. A singleton pinned at the top of the Studio so Dink can post
  * it from his phone.
  *
@@ -22,7 +22,7 @@ export const boxNow = defineType({
   fields: [
     defineField({
       name: "out",
-      title: "The Box is out",
+      title: "The Bruce is out",
       type: "boolean",
       description:
         "Switch on and publish to show where you are. Switch off and publish when you pack up.",

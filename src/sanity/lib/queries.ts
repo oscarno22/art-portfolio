@@ -54,7 +54,7 @@ export const artworkForCheckoutQuery = groq`
 `;
 
 /**
- * "My Art in a Box" stops from `$today` on, soonest first. Pass `$today` as
+ * Planned stops for The Bruce from `$today` on, soonest first. Pass `$today` as
  * YYYY-MM-DD in Matthews time (see todayInMatthews in src/lib/stops.ts);
  * date fields are stored the same way, so string comparison is date order.
  */

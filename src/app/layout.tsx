@@ -50,7 +50,7 @@ const permanentMarker = Permanent_Marker({
 export const metadata: Metadata = {
   title: "My Gallery | Dink Nolen III",
   description:
-    "Mixed-media and painting by Dink Nolen III of Matthews, NC — and My Art in a Box, his mobile gallery studio.",
+    "Mixed-media and painting by Dink Nolen III of Matthews, NC — and The Bruce, a.k.a. My Art in a Box, his mobile gallery studio.",
 };
 
 export default function RootLayout({

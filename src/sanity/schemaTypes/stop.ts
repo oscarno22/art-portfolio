@@ -1,7 +1,7 @@
 import { defineField, defineType } from "sanity";
 
 /**
- * A place and day "My Art in a Box" (the Scion) will be parked.
+ * A place and day The Bruce (the Scion) will be parked.
  *
  * Dink works a job, so stops are irregular and often last-minute. Only date
  * and place are required, the time is free text ("after work", "10–2"), and
@@ -9,7 +9,7 @@ import { defineField, defineType } from "sanity";
  */
 export const stop = defineType({
   name: "stop",
-  title: "Art in a Box stop",
+  title: "The Bruce: planned stop",
   type: "document",
   fields: [
     defineField({
