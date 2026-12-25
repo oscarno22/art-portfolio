@@ -172,15 +172,6 @@ export default async function AboutPage() {
           )}
 
           <p className="mt-8 text-center leading-relaxed">
-            Want The Bruce at your spot or event?{" "}
-            <a
-              href="#contact"
-              className="font-marker text-lg text-ink underline decoration-magenta decoration-[3px] underline-offset-4 hover:decoration-ink"
-            >
-              We can pull up on request
-            </a>
-          </p>
-          <p className="mt-3 text-center leading-relaxed">
             Follow along on Instagram:{" "}
             <a
               href={INSTAGRAM_URL}
