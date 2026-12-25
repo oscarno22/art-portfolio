@@ -1,9 +1,8 @@
 /**
  * Shared class recipes for the sharpie-outlined UI.
  *
- * These were previously duplicated across CommissionForm, DonateForm and the
- * gallery filters, which let them drift apart. Keep new form controls and
- * pills pointing here.
+ * These were previously duplicated across the forms and the gallery filters,
+ * which let them drift apart. Keep new form controls and pills pointing here.
  */
 
 export const inputClass =
@@ -16,12 +15,12 @@ export const eyebrowClass = "text-xs uppercase tracking-widest text-purple";
 
 export const errorClass = "text-sm text-magenta";
 
-/** Toggle pill — gallery category filters and donation presets. */
+/** Toggle pill, styled as a paper tag — gallery category filters. */
 export function pillClass(active: boolean) {
   return [
-    "px-4 py-1.5 text-xs uppercase tracking-widest border-2 transition-colors",
+    "sharpie-flat px-4 py-1.5 font-typewriter text-sm uppercase tracking-wider transition-colors",
     active
-      ? "border-ink bg-ink text-paper"
-      : "border-paper-dim text-navy/60 hover:border-purple hover:text-purple",
+      ? "bg-ink text-paper"
+      : "bg-paper text-ink hover:bg-white odd:-rotate-1 even:rotate-1",
   ].join(" ");
 }

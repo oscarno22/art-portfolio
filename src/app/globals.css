@@ -1,22 +1,31 @@
 @import "tailwindcss";
 
 :root {
-  /* Navy → purple → magenta → teal ramp.
-     Contrast ratios below are against --paper; all text-bearing colors
-     clear WCAG AA (4.5:1). */
-  --paper: #f6f4fa; /* cool off-white page background */
-  --paper-dim: #e4e0ee; /* placeholder tiles, inactive borders */
-  --ink: #10132e; /* near-black navy — body text, outlines  17.9:1 */
-  --navy: #1e2456; /* bands, dark surfaces                  13.5:1 */
-  --purple: #6d3fd1; /* primary accent, links, eyebrows       5.9:1 */
-  --magenta: #c42a9b; /* hot accent — sold, CTA hover, errors  4.7:1 */
-  --teal: #0e7c6f; /* secondary accent — available, price   4.7:1 */
+  /* Cardboard base with the navy → purple → magenta → teal ramp as the
+     colors of the cut-out letters.
 
-  --background: var(--paper);
+     Contrast: body text sits in --ink on --paper scraps, never straight on
+     kraft. Against --kraft only --ink (8.9:1) and --navy (7.2:1) clear AA for
+     small text; purple, magenta and teal are used as letter/label
+     backgrounds carrying --paper text (4.6:1 or better). */
+  --kraft: #cdb08a; /* cardboard page background */
+  --kraft-dim: #b8976d; /* darker cardboard — header strip, placeholder boxes */
+  --paper: #f6f4fa; /* note-paper scraps, photo mats */
+  --paper-dim: #e4e0ee; /* inactive borders */
+  --ink: #10132e; /* near-black navy — body text, outlines */
+  --navy: #1e2456; /* dark letters and surfaces */
+  --purple: #6d3fd1; /* letter scraps, links on paper (5.9:1 on paper) */
+  --magenta: #c42a9b; /* letter scraps, SOLD stamp, errors (4.7:1 on paper) */
+  --teal: #0e7c6f; /* letter scraps, "available" (4.7:1 on paper) */
+  --tape: rgba(248, 240, 205, 0.72); /* masking tape */
+
+  --background: var(--kraft);
   --foreground: var(--ink);
 }
 
 @theme inline {
+  --color-kraft: var(--kraft);
+  --color-kraft-dim: var(--kraft-dim);
   --color-paper: var(--paper);
   --color-paper-dim: var(--paper-dim);
   --color-ink: var(--ink);
@@ -30,10 +39,19 @@
 
   --font-sans: var(--font-geist-sans);
   --font-serif: var(--font-playfair), Georgia, serif;
+  /* Cut-out letter faces. next/font exposes them as --ff-* so the theme
+     names below don't reference themselves. */
+  --font-anton: var(--ff-anton), Impact, sans-serif;
+  --font-bungee: var(--ff-bungee), Impact, sans-serif;
+  --font-typewriter: var(--ff-elite), "Courier New", monospace;
+  --font-marker: var(--ff-marker), "Comic Sans MS", cursive;
 }
 
 body {
-  background: var(--background);
+  background-color: var(--background);
+  /* Cardboard grain: brown fractal noise from an inline SVG, so no image
+     file ships. */
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='260'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.36 0 0 0 0 0.25 0 0 0 0 0.12 0 0 0 0.55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.45'/%3E%3C/svg%3E");
   color: var(--foreground);
 }
 
@@ -48,7 +66,114 @@ body {
   border: 2px solid var(--ink);
 }
 
-/* The purple→navy band behind the header and hero. */
-@utility band {
-  background-image: linear-gradient(135deg, var(--purple) 0%, var(--navy) 100%);
+/* Scissor-cut edges for cut-out letters and labels. Three variants so
+   neighbouring letters don't share a silhouette. */
+@utility torn-1 {
+  clip-path: polygon(
+    2% 4%,
+    28% 0%,
+    55% 5%,
+    82% 1%,
+    99% 6%,
+    96% 38%,
+    100% 70%,
+    97% 97%,
+    70% 100%,
+    42% 95%,
+    15% 100%,
+    0% 94%,
+    4% 62%,
+    0% 30%
+  );
+}
+
+@utility torn-2 {
+  clip-path: polygon(
+    0% 7%,
+    22% 2%,
+    48% 0%,
+    77% 6%,
+    100% 0%,
+    97% 30%,
+    100% 58%,
+    95% 92%,
+    74% 97%,
+    50% 100%,
+    24% 94%,
+    3% 100%,
+    0% 66%,
+    4% 34%
+  );
+}
+
+@utility torn-3 {
+  clip-path: polygon(
+    5% 0%,
+    35% 6%,
+    62% 0%,
+    95% 3%,
+    100% 28%,
+    96% 55%,
+    100% 84%,
+    92% 100%,
+    63% 95%,
+    36% 100%,
+    8% 96%,
+    2% 74%,
+    0% 46%,
+    3% 18%
+  );
+}
+
+@layer components {
+  /* Off-white note paper for text panels. A hair of tilt, not enough to
+     make paragraphs awkward to read. */
+  .paper-scrap {
+    background-color: #fbf9f3;
+    color: var(--ink);
+    box-shadow:
+      0 1px 0 rgba(0, 0, 0, 0.06),
+      3px 4px 0 rgba(16, 19, 46, 0.18);
+  }
+
+  /* A strip of masking tape across the top edge of whatever it's on. */
+  .tape {
+    position: relative;
+  }
+  .tape::before {
+    content: "";
+    position: absolute;
+    top: -0.7rem;
+    left: 50%;
+    width: 5.5rem;
+    height: 1.5rem;
+    transform: translateX(-50%) rotate(-3deg);
+    background: var(--tape);
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.12);
+    /* Ragged tape ends. */
+    clip-path: polygon(
+      0% 10%,
+      4% 0%,
+      96% 6%,
+      100% 0%,
+      98% 90%,
+      100% 100%,
+      3% 94%,
+      0% 100%
+    );
+    z-index: 2;
+    pointer-events: none;
+  }
+
+  /* Rubber-stamp label — SOLD, TODAY, "maybe". */
+  .stamp {
+    display: inline-block;
+    border: 3px solid currentColor;
+    padding: 0.15em 0.5em;
+    font-family: var(--font-bungee);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    line-height: 1.1;
+    transform: rotate(-6deg);
+  }
 }

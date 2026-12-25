@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { getStripe } from "@/lib/stripe";
 import { logger } from "@/lib/logger";
+import { paymentsEnabled } from "@/lib/payments";
 import { freshClient } from "@/sanity/lib/client";
 import { artworkForCheckoutQuery } from "@/sanity/lib/queries";
 
@@ -15,6 +16,16 @@ type CheckoutArtwork = {
 };
 
 export async function POST(request: Request) {
+  // Checked here as well as on the page: hiding the Buy button doesn't stop
+  // someone calling this directly.
+  if (!paymentsEnabled) {
+    logger.warn("checkout.payments_disabled");
+    return NextResponse.json(
+      { error: "Online sales are off right now. Get in touch instead." },
+      { status: 503 }
+    );
+  }
+
   const { slug } = (await request.json().catch(() => ({}))) as {
     slug?: string;
   };

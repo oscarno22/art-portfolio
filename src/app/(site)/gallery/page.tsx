@@ -1,5 +1,7 @@
 import Image from "next/image";
 import Header from "@/components/Header";
+import CutoutText from "@/components/CutoutText";
+import TapedPhoto from "@/components/TapedPhoto";
 import { sanityFetch } from "@/sanity/lib/live";
 import {
   allArtworksQuery,
@@ -51,14 +53,14 @@ export default async function GalleryPage({
 
   return (
     <main>
-      <Header />
+      <Header current="art" />
 
-      <div className="px-8 py-12 max-w-7xl mx-auto">
-        <div className="flex items-end justify-between mb-10 flex-wrap gap-4">
-          <p className="text-xs uppercase tracking-widest text-purple">Work</p>
+      <div className="px-5 sm:px-8 py-12 max-w-7xl mx-auto">
+        <div className="flex flex-col items-center gap-8 mb-14">
+          <CutoutText as="h1" text="MY ART" size="lg" seed="gallery" />
 
           {categories.length > 0 && (
-            <div className="flex gap-2 flex-wrap">
+            <div className="flex gap-3 flex-wrap justify-center">
               <a href="/gallery" className={pillClass(!category)}>
                 All
               </a>
@@ -76,12 +78,12 @@ export default async function GalleryPage({
         </div>
 
         {artworks.length === 0 ? (
-          <p className="text-navy/60 text-center py-24">
+          <p className="paper-scrap mx-auto max-w-sm px-6 py-5 text-center font-typewriter">
             No works in this category yet.
           </p>
         ) : (
-          <div className="columns-1 sm:columns-2 lg:columns-3 gap-x-8">
-            {artworks.map((artwork) => {
+          <div className="columns-1 sm:columns-2 lg:columns-3 gap-x-10">
+            {artworks.map((artwork, i) => {
               const w =
                 artwork.mainImage?.asset?.metadata?.dimensions?.width ?? 600;
               const h =
@@ -90,40 +92,42 @@ export default async function GalleryPage({
                 <a
                   key={artwork._id}
                   href={`/artwork/${artwork.slug.current}`}
-                  className="group block break-inside-avoid mb-10"
+                  className="group block break-inside-avoid pt-4 mb-12"
                 >
-                  <div className="sharpie relative bg-paper-dim overflow-hidden mb-3">
-                    {artwork.mainImage ? (
-                      <Image
-                        src={urlFor(artwork.mainImage).width(700).url()}
-                        alt={artwork.mainImage.alt ?? artwork.title}
-                        width={w}
-                        height={h}
-                        className="w-full h-auto group-hover:scale-[1.02] transition-transform duration-500"
-                      />
-                    ) : (
-                      <div className="aspect-square flex items-center justify-center text-navy/40 text-sm italic">
-                        No image yet
-                      </div>
-                    )}
-                    {artwork.status === "sold" && (
-                      <div className="absolute inset-0 bg-ink/50 flex items-end">
-                        <span className="m-3 px-2.5 py-1 bg-magenta text-white text-[10px] uppercase tracking-widest">
-                          Sold
-                        </span>
-                      </div>
-                    )}
-                  </div>
-                  <p className="font-medium text-ink group-hover:text-purple transition-colors">
-                    {artwork.title}
-                  </p>
-                  {(artwork.medium || artwork.year) && (
-                    <p className="text-sm text-navy/60 mt-0.5">
-                      {[artwork.medium, artwork.year]
-                        .filter(Boolean)
-                        .join(", ")}
+                  <TapedPhoto index={i} interactive>
+                    <div className="relative bg-paper-dim overflow-hidden">
+                      {artwork.mainImage ? (
+                        <Image
+                          src={urlFor(artwork.mainImage).width(700).url()}
+                          alt={artwork.mainImage.alt ?? artwork.title}
+                          width={w}
+                          height={h}
+                          className="w-full h-auto"
+                        />
+                      ) : (
+                        <div className="aspect-square flex items-center justify-center text-navy/60 text-sm italic">
+                          No image yet
+                        </div>
+                      )}
+                      {artwork.status === "sold" && (
+                        <div className="absolute inset-0 bg-ink/35 flex items-center justify-center">
+                          <span className="stamp bg-paper text-magenta text-xl sm:text-2xl -rotate-12">
+                            Sold
+                          </span>
+                        </div>
+                      )}
+                    </div>
+                    <p className="mt-3 px-1 font-typewriter text-ink text-base leading-snug">
+                      {artwork.title}
                     </p>
-                  )}
+                    {(artwork.medium || artwork.year) && (
+                      <p className="px-1 text-sm text-navy/75 mt-0.5">
+                        {[artwork.medium, artwork.year]
+                          .filter(Boolean)
+                          .join(", ")}
+                      </p>
+                    )}
+                  </TapedPhoto>
                 </a>
               );
             })}

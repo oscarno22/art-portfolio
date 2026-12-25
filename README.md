@@ -24,6 +24,8 @@ Key data flows:
 3. Sanity webhooks hit `/api/revalidate` as a fallback if a visitor's live connection drops
 4. Stripe Checkout Sessions handle purchases; Stripe webhooks hit `/api/webhooks/stripe` to set artwork `status: "sold"` via a server-only write token
 
+**Payments are currently off.** Set `PAYMENTS_ENABLED=true` in Vercel and redeploy to turn them on. While off, for-sale pieces show "Price on request / Inquire" and `/api/checkout` returns 503.
+
 ## Getting Started
 
 ```bash
@@ -40,6 +42,7 @@ npm run dev                         # localhost:3000, Studio at /studio
 | `NEXT_PUBLIC_SANITY_DATASET`         | Defaults to `production`                             |
 | `SANITY_API_READ_TOKEN`              | Server-side draft/preview fetching                   |
 | `SANITY_API_WRITE_TOKEN`             | Marks artwork `sold` from Stripe webhook             |
+| `PAYMENTS_ENABLED`                   | `true` to take payments; anything else is off        |
 | `STRIPE_SECRET_KEY`                  | Stripe secret key                                    |
 | `NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY` | Stripe publishable key                               |
 | `STRIPE_WEBHOOK_SECRET`              | Signing secret for `/api/webhooks/stripe`            |
@@ -76,6 +79,9 @@ src/
         ├── artwork.ts         # title, slug, image, medium, dimensions, year,
         │                      # category, description, featured, forSale, price, sold
         ├── category.ts
+        ├── stop.ts            # "My Art in a Box" stops: date, place, time, …
+        ├── boxNow.ts          # Singleton: "I'm out right now" check-in
+        ├── siteSettings.ts    # Singleton: Art in a Box photo + blurb, scrapbook
         └── index.ts
 ```
 

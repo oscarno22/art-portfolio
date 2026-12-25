@@ -30,7 +30,7 @@ export default function ArtworkImage({ image, title, width, height }: Props) {
     <>
       <button
         onClick={open}
-        className="sharpie relative block w-full bg-paper-dim cursor-zoom-in group"
+        className="relative block w-full bg-paper-dim cursor-zoom-in group"
         aria-label="View full size"
       >
         <Image
