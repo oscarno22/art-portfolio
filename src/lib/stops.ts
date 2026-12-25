@@ -1,5 +1,5 @@
 /**
- * Date helpers for "My Art in a Box": planned stops, and the "I'm out right
+ * Date helpers for The Bruce: planned stops, and the "I'm out right
  * now" check-in.
  *
  * Stop dates are plain YYYY-MM-DD strings with no time zone. "Today" is

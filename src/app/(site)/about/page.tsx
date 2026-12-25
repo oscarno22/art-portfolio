@@ -36,7 +36,7 @@ export const dynamic = "force-dynamic";
 export const fetchCache = "force-no-store";
 
 const DEFAULT_BOX_TEXT =
-  "The Bruce is a little white Scion, and now it's My Art in a Box: a mobile gallery studio that takes the work out of the house and parks it wherever folks are. Check below for where it'll be next.";
+  "The Bruce is a little white Scion turned mobile gallery studio. It takes the work out of the house and parks it wherever folks are. Check below for where it'll be next.";
 
 type SettingsImage = {
   asset?: {
@@ -113,11 +113,11 @@ export default async function AboutPage() {
           </div>
         </div>
 
-        {/* ── My Art in a Box ─────────────────────────────────────── */}
+        {/* ── The Bruce ───────────────────────────────────────────── */}
         <section id="box" className="mt-24 scroll-mt-8">
-          <CutoutText as="h2" text="MY ART IN A BOX" size="md" seed="box" />
+          <CutoutText as="h2" text="THE BRUCE" size="md" seed="box" />
           <p className="mt-4 text-center font-marker text-xl text-ink">
-            (mobile gallery studio)
+            a.k.a. My Art in a Box
           </p>
 
           <div className="mt-10 grid grid-cols-1 sm:grid-cols-2 gap-10 items-start">
@@ -126,7 +126,7 @@ export default async function AboutPage() {
                 <TapedPhoto index={1}>
                   <Image
                     src={urlFor(boxImage).width(800).url()}
-                    alt={boxImage.alt ?? "My Art in a Box — the white Scion"}
+                    alt={boxImage.alt ?? "The Bruce, a white Scion"}
                     width={boxImage.asset?.metadata?.dimensions?.width ?? 800}
                     height={boxImage.asset?.metadata?.dimensions?.height ?? 600}
                     className="w-full h-auto"
@@ -146,9 +146,14 @@ export default async function AboutPage() {
           </div>
         </section>
 
-        {/* ── Where's the Box? ────────────────────────────────────── */}
+        {/* ── Where's The Bruce? ──────────────────────────────────── */}
         <section id="where" className="mt-20 scroll-mt-8">
-          <CutoutText as="h2" text="WHERE'S THE BOX?" size="md" seed="where" />
+          <CutoutText
+            as="h2"
+            text="WHERE'S THE BRUCE?"
+            size="md"
+            seed="where"
+          />
 
           {box && <BoxNowCard box={box} />}
 
@@ -160,19 +165,16 @@ export default async function AboutPage() {
             </ul>
           ) : box ? null : (
             <div className="tape paper-scrap -rotate-1 mt-10 mx-auto max-w-md px-6 pt-8 pb-6 text-center">
-              <p className="font-marker text-xl leading-snug">
-                The Box pops up when Dink&apos;s off work.
-              </p>
-              <p className="mt-2 font-typewriter">
+              <p className="font-typewriter">
                 Nothing on the calendar right now — check back soon.
               </p>
             </div>
           )}
 
           <p className="mt-8 text-center leading-relaxed">
-            Want the Box at your spot or event?{" "}
+            Want The Bruce at your spot or event?{" "}
             <a
-              href={`mailto:${EMAIL}?subject=${encodeURIComponent("My Art in a Box")}`}
+              href={`mailto:${EMAIL}?subject=${encodeURIComponent("The Bruce")}`}
               className="font-marker text-lg text-ink underline decoration-magenta decoration-[3px] underline-offset-4 hover:decoration-ink"
             >
               Email Dink

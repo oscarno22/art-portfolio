@@ -79,9 +79,9 @@ src/
         ├── artwork.ts         # title, slug, image, medium, dimensions, year,
         │                      # category, description, featured, forSale, price, sold
         ├── category.ts
-        ├── stop.ts            # "My Art in a Box" stops: date, place, time, …
+        ├── stop.ts            # Planned stops for The Bruce: date, place, time, …
         ├── boxNow.ts          # Singleton: "I'm out right now" check-in
-        ├── siteSettings.ts    # Singleton: Art in a Box photo + blurb, scrapbook
+        ├── siteSettings.ts    # Singleton: photo + blurb of The Bruce, scrapbook
         └── index.ts
 ```
 

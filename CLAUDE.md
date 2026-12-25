@@ -17,13 +17,13 @@ Everything should look DIY: cardboard background, cut-out ransom-note letters, m
 - `globals.css` holds the `tape`, `paper-scrap`, `stamp` and `torn-1..3` utilities and the font faces (`font-anton`, `font-bungee`, `font-typewriter`, `font-marker`).
 - Keep body text in `ink` on `paper-scrap` panels. Only `ink` and `navy` are readable as small text directly on kraft.
 
-### My Art in a Box
+### The Bruce
 
-"The Bruce" is Dink's white Scion, renamed **My Art in a Box (mobile gallery studio)**: he drives it to different spots as a pop-up gallery.
+**The Bruce** is Dink's white Scion, his mobile gallery studio: he drives it to different spots as a pop-up gallery. Always call it "The Bruce" on the site and in the Studio. "My Art in a Box" is only its nickname, used once as an a.k.a. on About Me. Never shorten it to "the Box". Code names (`boxNow`, `artInABoxImage`, `#box`) keep the old wording because published content and links depend on them.
 
 - Its photo and blurb come from the `siteSettings` singleton, and the page has fallbacks for both.
 - "I'm out right now" is the `boxNow` singleton, pinned at the top of the Studio so he can post it from his phone. Always check it with `isBoxOut` (`src/lib/stops.ts`): it shows only while `out` is on and `until` hasn't passed, so a forgotten check-in takes itself down. He types it in by hand; don't add location tracking.
-- Upcoming stops are `stop` documents, shown in "Where's the Box?" on About Me and as a note on the splash.
+- Upcoming stops are `stop` documents, shown in "Where's The Bruce?" on About Me and as a note on the splash. Keep that section to where the car is, with no taglines.
 - He works a job, so stops are irregular. An empty list is the normal state and has its own copy.
 - Stops filter on `date >= $today`, with `$today` taken in `America/New_York` (`src/lib/stops.ts`).
 - `/` and `/about` render per visit, uncached, so a check-in is right the moment someone looks. They need both `dynamic = "force-dynamic"` and `fetchCache = "force-no-store"`: the first alone leaves `sanityFetch` results cached, because those fetches set their own revalidate time.
@@ -99,7 +99,7 @@ src/
 ├── lib/
 │   ├── payments.ts           # Payments on/off switch
 │   ├── site.ts               # Contact email + Instagram
-│   └── stops.ts              # Art in a Box stop dates ("today" in Matthews)
+│   └── stops.ts              # Stop dates for The Bruce ("today" in Matthews)
 └── sanity/
     ├── lib/
     │   ├── client.ts          # client (CDN) + freshClient (no CDN, authoritative)
@@ -109,7 +109,7 @@ src/
     └── schemaTypes/
         ├── artwork.ts         # Main content type
         ├── category.ts        # Artwork categories
-        ├── stop.ts            # Art in a Box stops (date, place, optional time/address)
+        ├── stop.ts            # Planned stops for The Bruce (date, place, optional time/address)
         ├── boxNow.ts          # Singleton — "I'm out right now" check-in
         ├── siteSettings.ts    # Singleton — pinned in src/sanity/structure.ts
         └── index.ts           # Re-exports schemaTypes array for sanity.config.ts

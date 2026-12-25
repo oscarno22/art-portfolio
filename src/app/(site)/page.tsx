@@ -167,7 +167,7 @@ function BoxNowNote({ box }: { box: LiveBox }) {
       className="tape paper-scrap mb-12 max-w-md -rotate-1 px-6 pt-7 pb-5 text-center font-typewriter hover:rotate-0 transition-transform"
     >
       <span className="stamp text-magenta text-lg">Out right now</span>
-      <span className="block mt-4 text-base">The Box is parked at</span>
+      <span className="block mt-4 text-base">The Bruce is parked at</span>
       <strong className="block mt-1 font-marker font-normal text-2xl text-ink leading-tight">
         {box.place}
       </strong>
@@ -189,12 +189,12 @@ function NextStopNote({ stop, today }: { stop: Stop; today: string }) {
       {isToday ? (
         <>
           <span className="stamp text-magenta text-xs mr-2">Today</span>
-          The Box is out at <strong>{stop.place}</strong>
+          The Bruce is out at <strong>{stop.place}</strong>
           {stop.time ? `, ${stop.time}` : ""}
         </>
       ) : (
         <>
-          Next Art in a Box stop: <strong>{day}</strong> · {stop.place}
+          Next stop for The Bruce: <strong>{day}</strong> · {stop.place}
         </>
       )}
       {stop.maybe && (
@@ -203,7 +203,7 @@ function NextStopNote({ stop, today }: { stop: Stop; today: string }) {
         </span>
       )}
       <span className="block mt-2 font-marker text-ink">
-        where&apos;s the box? →
+        where&apos;s The Bruce? →
       </span>
     </Link>
   );
